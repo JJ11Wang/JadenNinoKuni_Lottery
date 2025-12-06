@@ -1,0 +1,578 @@
+<!-- JADEN WANG_For_MyLovelyKingdom_NinoKuni 251206 -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>抽獎網頁@JADENW</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      margin-top: 40px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      padding: 24px 28px 32px;
+      max-width: 720px;
+      width: 90%;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 8px 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .mode-card {
+      border-radius: 12px;
+      padding: 20px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+    }
+
+    .icon-area {
+      font-size: 48px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .mode-title {
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .mode-desc {
+      text-align: center;
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+
+    .btn-primary {
+      background: #007bff;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: #eeeeee;
+      color: #333;
+    }
+
+    .result-area {
+      margin-top: 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      white-space: pre-line;
+      min-height: 20px;
+    }
+
+    /* 複製區：上移、放大 */
+    .copy-wrapper {
+      margin-top: 14px;
+    }
+
+    .copy-label {
+      font-size: 0.9rem;
+      color: #555;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .copy-area {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 1rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      resize: vertical;
+      box-sizing: border-box;
+      white-space: pre-line;
+    }
+
+    /* 獎品區塊的啦____________________________________________________ */
+    .prize-config {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #ddd;
+    }
+
+    .prize-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.3fr 1.7fr;
+      gap: 6px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      padding-top: 18px; /* 左上角ㄉ空間 */
+    }
+
+    .prize-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .qty-input {
+      width: 80px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    .name-list {
+      width: 95%;
+      max-width: 95%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+      resize: vertical;
+      font-family: inherit;
+      box-sizing: border-box;
+      margin-left: 4px; 
+    }
+
+    .add-btn {
+      width: 100%;
+      background: #508f5e;
+      color: white;
+      padding: 10px 0;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 4px 12px rgba(40,167,69,0.4);
+    }
+
+    .add-btn:hover {
+      background: #1e7e34;
+      transform: translateY(-1px);
+    }
+
+    /* 每列左上角刪的小按鈕 X */
+    .del-prize {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: #ff6b6b;
+      color: #fff;
+      font-size: 12px;
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .del-prize:hover {
+      background: #e63946;
+      transform: scale(1.05);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <h1>邊緣里暖貓巷抽獎網頁</h1>
+
+  <div class="control-row">
+    <label>選擇抽獎的活動：</label>
+    <select id="modeSelect">
+      <option value="A">♚王國活動抽獎♚</option>
+      <option value="B">♞遺物戰抽獎♞</option>
+      <option value="C">♛王位戰抽獎♛</option>
+    </select>
+  </div>
+
+  <div class="mode-card">
+
+    <div class="icon-area" id="iconArea">🔰</div>
+    <div class="mode-title" id="modeTitle">♚王國活動抽獎♚</div>
+    <div class="mode-desc" id="modeDesc">
+      設定獎品數量與抽獎人名單，系統會由上而下抽出得獎者，不重複的啦
+    </div>
+
+    <!-- 王國活動模式獎品 -->
+    <div id="prizeConfigA" class="prize-config">
+      <div class="prize-row" data-prize="增幅">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">增幅</div>
+          <label>數量：<input type="number" class="qty-input" value="10"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="魔珠">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">魔珠</div>
+          <label>數量：<input type="number" class="qty-input" value="2"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="幸運草">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">幸運草</div>
+          <label>數量：<input type="number" class="qty-input" value="5"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="支援箱">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">支援箱</div>
+          <label>數量：<input type="number" class="qty-input" value="4"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="娃娃">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">娃娃</div>
+          <label>數量：<input type="number" class="qty-input" value="3"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <button class="add-btn" onclick="addPrizeRow('A')">＋ 新增獎勵</button>
+    </div>
+
+    <!-- 遺物戰模式獎品 -->
+    <div id="prizeConfigB" class="prize-config hidden">
+      <div class="prize-row" data-prize="狗">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">狗</div>
+          <label>數量：<input type="number" class="qty-input" value="5"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="水晶球">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">水晶球</div>
+          <label>數量：<input type="number" class="qty-input" value="5"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="娃娃">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">娃娃</div>
+          <label>數量：<input type="number" class="qty-input" value="13"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <button class="add-btn" onclick="addPrizeRow('B')">＋ 新增獎勵</button>
+    </div>
+
+    <!-- 王位戰模式獎品 -->
+    <div id="prizeConfigC" class="prize-config hidden">
+      <div class="prize-row" data-prize="水晶球選擇箱">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">水晶球選擇箱</div>
+          <label>數量：<input type="number" class="qty-input" value="1"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="技能書">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">技能書</div>
+          <label>數量：<input type="number" class="qty-input" value="1"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="娃娃">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">娃娃</div>
+          <label>數量：<input type="number" class="qty-input" value="3"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="黑染">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">黑染</div>
+          <label>數量：<input type="number" class="qty-input" value="1"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <div class="prize-row" data-prize="裝飾品">
+        <button type="button" class="del-prize">✕</button>
+        <div>
+          <div class="prize-name">裝飾品</div>
+          <label>數量：<input type="number" class="qty-input" value="1"></label>
+        </div>
+        <textarea class="name-list"></textarea>
+      </div>
+
+      <button class="add-btn" onclick="addPrizeRow('C')">＋ 新增獎勵</button>
+    </div>
+
+    <!-- 複製抽出獎項區-->
+    <div class="copy-wrapper">
+      <div class="copy-label">複製抽出獎項用：</div>
+      <textarea
+        id="copyArea"
+        class="copy-area"
+        placeholder="抽獎後，這裡會顯示可直接複製的結果格式。"
+      ></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="drawBtn">開始抽獎</button>
+      <button class="btn-secondary" id="extraBtn">模式說明</button>
+    </div>
+
+    <div class="result-area" id="resultArea"></div>
+  </div>
+</div>
+
+<script>
+/* 新增獎品列跟刪除的按鈕 */
+function addPrizeRow(mode) {
+  const idMap = { A: "prizeConfigA", B: "prizeConfigB", C: "prizeConfigC" };
+  const container = document.getElementById(idMap[mode]);
+
+  const row = document.createElement("div");
+  row.className = "prize-row";
+  row.setAttribute("data-prize", "");
+
+  row.innerHTML = `
+    <button type="button" class="del-prize">✕</button>
+    <div>
+      <div class="prize-name">
+        <input type="text" placeholder="獎品名稱" style="width:120px;">
+      </div>
+      <label>數量：<input type="number" class="qty-input" value="1"></label>
+    </div>
+    <textarea class="name-list"></textarea>
+  `;
+
+  container.insertBefore(row, container.lastElementChild);
+}
+
+/* 刪除獎品列 */
+function setupDeleteHandlers() {
+  ["prizeConfigA", "prizeConfigB", "prizeConfigC"].forEach((id) => {
+    const container = document.getElementById(id);
+    container.addEventListener("click", (e) => {
+      if (e.target.classList.contains("del-prize")) {
+        const row = e.target.closest(".prize-row");
+        if (row) row.remove();
+      }
+    });
+  });
+}
+
+/* 抽獎區域：回傳複製用的結果字串（空位補自由抽） */
+function getWinners(rows) {
+  let taken = new Set();
+  let copyLines = [];
+
+  rows.forEach((row, idx) => {
+    let prizeName = "";
+    const prizeInput = row.querySelector(".prize-name input");
+
+    if (prizeInput) {
+      prizeName = prizeInput.value.trim();
+    } else {
+      const prizeDiv = row.querySelector(".prize-name");
+      if (prizeDiv) {
+        prizeName = prizeDiv.textContent.trim();
+      }
+    }
+
+    if (!prizeName) {
+      prizeName = row.getAttribute("data-prize") || `獎勵${idx + 1}`;
+    }
+
+    const qty = Number(row.querySelector(".qty-input").value || 0);
+    const raw = row.querySelector(".name-list").value.split("\n");
+    const names = raw
+      .map((x) => x.trim())
+      .filter((x) => x && !taken.has(x));
+
+    const winners = [];
+    for (let i = 0; i < qty && names.length > 0; i++) {
+      const rIndex = Math.floor(Math.random() * names.length);
+      const w = names.splice(rIndex, 1)[0];
+      winners.push(w);
+      taken.add(w);
+    }
+
+    // ★抽獎結果，譬如：[增幅5個]1小美2小小3小大4阿大5阿明
+    let copyLine = `[${prizeName}${qty}個]`;
+    for (let i = 0; i < qty; i++) {
+      if (i < winners.length) {
+        copyLine += `${i + 1}${winners[i]}`;
+      } else {
+        copyLine += `${i + 1}自由抽`;
+      }
+    }
+
+    copyLines.push(copyLine);
+  });
+
+  return {
+    pretty: "",              
+    copy: copyLines.join("\n")
+  };
+}
+
+/* 抽獎按鈕 */
+document.getElementById("drawBtn").onclick = () => {
+  const mode = document.getElementById("modeSelect").value;
+  const resultArea = document.getElementById("resultArea");
+  const copyArea = document.getElementById("copyArea");
+
+  let rows, header;
+
+  if (mode === "A") {
+    rows = [...document.querySelectorAll("#prizeConfigA .prize-row")];
+    header = "♚王國活動抽獎結果♚\n";
+  } else if (mode === "B") {
+    rows = [...document.querySelectorAll("#prizeConfigB .prize-row")];
+    header = "♞遺物戰抽獎結果♞\n";
+  } else {
+    rows = [...document.querySelectorAll("#prizeConfigC .prize-row")];
+    header = "♛王位戰抽獎結果 ♛\n";
+  }
+
+  if (!rows.length) {
+    resultArea.textContent = header + "\n（目前沒有獎品列）";
+    copyArea.value = "";
+    return;
+  }
+
+  const res = getWinners(rows);
+  resultArea.textContent = header + res.pretty; // 目前pretty空的，要用再改
+  copyArea.value = res.copy;
+};
+
+/* 抽獎模式簡單的說明 */
+document.getElementById("extraBtn").onclick = () => {
+  const mode = document.getElementById("modeSelect").value;
+  if (mode === "A") {
+    alert("王國活動抽獎\n由上而下抽獎，同一人不會重複中獎。");
+  } else if (mode === "B") {
+    alert("遺物戰抽獎\n狗、水晶球、娃娃，規則同之前，可再新增獎勵。");
+  } else {
+    alert(
+      "王位戰抽獎\n水晶球選擇箱、技能書、娃娃、黑染、裝飾品，規則同之前，可再新增獎勵。"
+    );
+  }
+};
+
+/* 模式切換的啦 */
+document.getElementById("modeSelect").onchange = () => {
+  const mode = document.getElementById("modeSelect").value;
+
+  document.getElementById("prizeConfigA").classList.add("hidden");
+  document.getElementById("prizeConfigB").classList.add("hidden");
+  document.getElementById("prizeConfigC").classList.add("hidden");
+
+  const resultArea = document.getElementById("resultArea");
+  const copyArea = document.getElementById("copyArea");
+  resultArea.textContent = "";
+  copyArea.value = "";
+
+  if (mode === "A") {
+    document.getElementById("prizeConfigA").classList.remove("hidden");
+    document.getElementById("iconArea").textContent = "🔰";
+    document.getElementById("modeTitle").textContent = "♚王國活動抽獎♚";
+    document.getElementById("modeDesc").textContent =
+      "設定獎品數量與抽獎人名單，系統會由上而下抽出得獎者~不重複的啦~";
+  } else if (mode === "B") {
+    document.getElementById("prizeConfigB").classList.remove("hidden");
+    document.getElementById("iconArea").textContent = "🔱";
+    document.getElementById("modeTitle").textContent = "♞遺物戰抽獎♞";
+    document.getElementById("modeDesc").textContent =
+      "設定獎品數量與抽獎人名單，系統會由上而下抽出得獎者~不重複的啦~";
+  } else {
+    document.getElementById("prizeConfigC").classList.remove("hidden");
+    document.getElementById("iconArea").textContent = "⚜️";
+    document.getElementById("modeTitle").textContent = "♛王位戰抽獎♛";
+    document.getElementById("modeDesc").textContent =
+      "設定獎品數量與抽獎人名單，系統會由上而下抽出得獎者~不重複的啦~";
+  }
+};
+
+/* 初始化刪除按鈕事件 */
+setupDeleteHandlers();
+</script>
+</body>
+</html>
