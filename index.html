@@ -1,4 +1,6 @@
 <!-- JADEN WANG_For_MyLovelyKingdom_NinoKuni 251206 -->
+<!-- 0123改版新增全部池與狗滿池 -->
+<!-- 要修改請從232行開始 -->
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -137,7 +139,7 @@
       white-space: pre-line;
     }
 
-    /* 獎品區塊的啦____________________________________________________ */
+    /* 獎品區塊style______ */
     .prize-config {
       margin-top: 10px;
       padding: 12px;
@@ -228,7 +230,7 @@
     }
   </style>
 </head>
-
+<!-- ☆☆☆☆☆☆☆ ☆☆☆☆☆☆☆ 數量修改從這邊開始 ☆☆☆☆☆☆☆ ☆☆☆☆☆☆☆ -->
 <body>
 <div class="container">
   <h1>邊緣里暖貓巷抽獎網頁</h1>
@@ -250,8 +252,24 @@
       設定獎品數量與抽獎人名單，系統會由上而下抽出得獎者，不重複的啦
     </div>
 
-    <!-- 王國活動模式獎品 -->
+    <!-- value可以更改獎品的數量 -->
+<!-- ☸王國活動模式獎品 -->
+
     <div id="prizeConfigA" class="prize-config">
+
+      <div class="prize-row" data-prize="全部池">
+      <div>
+        <div class="prize-name">全部</div>
+        <div style="font-size:0.85rem;color:#666;">
+        會自動加入每個獎項的抽獎名單
+        </div>
+      </div>
+      <textarea
+        class="name-list all-pool"
+        placeholder="每行一個人名"
+      ></textarea>
+      </div>
+
       <div class="prize-row" data-prize="增幅">
         <button type="button" class="del-prize">✕</button>
         <div>
@@ -300,8 +318,22 @@
       <button class="add-btn" onclick="addPrizeRow('A')">＋ 新增獎勵</button>
     </div>
 
-    <!-- 遺物戰模式獎品 -->
+<!-- ☸遺物戰模式獎品 -->
     <div id="prizeConfigB" class="prize-config hidden">
+      <!-- 狗滿了池（遺物戰專用） -->
+      <div class="prize-row" data-prize="狗滿了">
+      <div>
+        <div class="prize-name">狗滿了</div>
+        <div style="font-size:0.85rem;color:#666;">
+        這裡的人會從「狗」獎項名單中排除
+        </div>
+      </div>
+      <textarea
+        class="name-list dog-block"
+        placeholder="每行一個人名"
+      ></textarea>
+      </div>
+
       <div class="prize-row" data-prize="狗">
         <button type="button" class="del-prize">✕</button>
         <div>
@@ -401,6 +433,7 @@
   </div>
 </div>
 
+<!-- ☆☆☆☆☆☆☆ ☆☆☆☆☆☆☆ 腳本在這 ☆☆☆☆☆☆☆ ☆☆☆☆☆☆☆ -->
 <script>
 /* 新增獎品列跟刪除的按鈕 */
 function addPrizeRow(mode) {
@@ -443,7 +476,27 @@ function getWinners(rows) {
   let taken = new Set();
   let copyLines = [];
 
+  // ① 取得全部池（同一個模式內）
+  const allPoolTextarea = document.querySelector(
+    ".prize-config:not(.hidden) .all-pool"
+  );
+
+  const allPool = allPoolTextarea
+    ? allPoolTextarea.value
+        .split("\n")
+        .map(x => x.trim())
+        .filter(x => x)
+    : [];
+
   rows.forEach((row, idx) => {
+
+    // 跳過「全部池」自己
+    if (row.querySelector(".all-pool")) return;
+    // 跳過「狗滿了池」
+    if (row.querySelector(".dog-block")) return;
+
+
+    // 獎品名稱（完全沿用你原本的）
     let prizeName = "";
     const prizeInput = row.querySelector(".prize-name input");
 
@@ -451,30 +504,63 @@ function getWinners(rows) {
       prizeName = prizeInput.value.trim();
     } else {
       const prizeDiv = row.querySelector(".prize-name");
-      if (prizeDiv) {
-        prizeName = prizeDiv.textContent.trim();
-      }
+      if (prizeDiv) prizeName = prizeDiv.textContent.trim();
     }
 
     if (!prizeName) {
       prizeName = row.getAttribute("data-prize") || `獎勵${idx + 1}`;
     }
 
-    const qty = Number(row.querySelector(".qty-input").value || 0);
-    const raw = row.querySelector(".name-list").value.split("\n");
-    const names = raw
-      .map((x) => x.trim())
-      .filter((x) => x && !taken.has(x));
+    // 數量（不動）
+    const qty = Number(row.querySelector(".qty-input")?.value || 0);
 
+    // ② 獎項自己的名單
+    const ownNames = row
+      .querySelector(".name-list")
+      ?.value.split("\n")
+      .map(x => x.trim())
+      .filter(x => x) || [];
+    // 🐶 遺物戰：狗滿了池（只處理獎品「狗」）
+    if (prizeName === "狗") {
+      const dogBlockTextarea = document.querySelector(
+        ".prize-config:not(.hidden) .dog-block"
+      );
+
+      if (dogBlockTextarea) {
+        const dogBlockList = dogBlockTextarea.value
+          .split("\n")
+          .map(x => x.trim())
+          .filter(x => x);
+
+        // 從狗的名單中排除「狗滿了」的人
+        for (let i = ownNames.length - 1; i >= 0; i--) {
+          if (dogBlockList.includes(ownNames[i])) {
+            ownNames.splice(i, 1);
+          }
+        }
+      }
+    }
+
+
+
+
+
+    // ③ 合併：自己的 + 全部池（去重）
+    const mergedPool = [...new Set([...ownNames, ...allPool])]
+      .filter(name => !taken.has(name));
+
+    // ④ 抽獎（你原本的流程）
     const winners = [];
-    for (let i = 0; i < qty && names.length > 0; i++) {
-      const rIndex = Math.floor(Math.random() * names.length);
-      const w = names.splice(rIndex, 1)[0];
+    let pool = [...mergedPool];
+
+    for (let i = 0; i < qty && pool.length > 0; i++) {
+      const rIndex = Math.floor(Math.random() * pool.length);
+      const w = pool.splice(rIndex, 1)[0];
       winners.push(w);
       taken.add(w);
     }
 
-    // ★抽獎結果，譬如：[增幅5個]1小美2小小3小大4阿大5阿明
+    // 結果格式（完全不動）
     let copyLine = `[${prizeName}${qty}個]`;
     for (let i = 0; i < qty; i++) {
       if (i < winners.length) {
@@ -488,10 +574,11 @@ function getWinners(rows) {
   });
 
   return {
-    pretty: "",              
+    pretty: "",
     copy: copyLines.join("\n")
   };
 }
+
 
 /* 抽獎按鈕 */
 document.getElementById("drawBtn").onclick = () => {
